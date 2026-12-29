@@ -48,6 +48,6 @@ for row, (g, title) in zip(axs, [("sealed", "Two sealed networks, paid readout")
         ax.set_xlim(-18, 18); ax.set_ylim(-7.8, 7.8)
     fig.text(.03, row[0].get_position().y1 + .01, title, color="white", fontsize=14)
 fig.text(.03, .94, "Does the shape of the skull decide the anatomy of the mind?", color="white", fontsize=23, weight="bold")
-fig.text(.03, .895, "Each dot is a neuron. Orange responds to the left digit, blue to the right digit, grey to both; tiny dark dots are inactive. "
+fig.text(.03, .895, "Each dot is a neuron. Orange responds to the left digit, blue to the right digit, grey to both; tiny dark dots are silent after the first step. "
          "Diamonds are output units. Columns are the first random seeds, not picked.", color="#aab3c8", fontsize=12.5)
 fig.savefig("figures/skulls_round3.png", dpi=110, facecolor=BG)

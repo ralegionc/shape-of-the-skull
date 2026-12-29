@@ -79,3 +79,37 @@ n = 12. In the strip, the halves are the two sides of its middle.
 - **A4, the answers are not grouped by digit.** Let d be the difference between the number
   of left-digit and right-digit output units in the right half (10 if each half takes one
   digit). d is 8 or more in at most 1 of 12 dumbbells.
+
+# Round 5, committed and pushed before its run: does it need spare neurons?
+
+The dumbbell's neck is nearly empty, and at 300 neurons about a fifth are unused. So the
+split might only happen because the network can afford it. This round uses smaller
+networks with nothing to spare, and varies neck width and wiring price.
+
+- Seeds 80 to 91, 12 runs per arm, 15 arms, listed in `run5.py`. Everything else as in
+  rounds 3 and 4, with paid readout.
+- **New test images.** The 400 final images were in the training set in earlier rounds and
+  no result was ever scored on them. Here they are held out of training. Calibration never
+  used them.
+- Calibration (seeds 100 to 102) looked only at accuracy and the share of neurons used:
+  100% at 40 neurons, 98% at 60, 96% at 100, 91% at 150, 80% at 300.
+- A neuron counts as used if its output varies at some step and a wire above 0.01 carries
+  that step onward.
+
+A network counts as **split** if removing every wire that crosses the container's middle
+costs less than 2 points of accuracy, and each half holds at least 20% of the used neurons.
+
+- **C0, replication on unseen images.** At 300 neurons with the narrow neck, at least 10 of
+  12 split, and mean accuracy is at least 0.95.
+- **C1, the critic's test.** Narrow-neck networks with nothing to spare still split: at least
+  10 of 12 at 100 neurons, and at least 10 of 12 at 60. If C1 fails, the headline must be
+  narrowed to networks that have neurons to spare.
+- **C2, it is still the neck.** At each size, at most 2 of 12 strips split.
+- **C3, wider necks join the halves.** Across neck half-widths 0.1, 0.3, 0.5 and 0.7 at 300
+  neurons, the share of wiring that crosses the middle rises with width (one-sided Spearman
+  p < 0.05), and at most 2 of 12 split at 0.7.
+- **C4, the price does not matter much.** At half and at double the wiring price, at least
+  10 of 12 narrow-neck networks split.
+
+The 40 and 150 neuron arms are reported without a prediction. Smaller containers also have
+a shorter neck measured in neuron spacings, which works against a split.

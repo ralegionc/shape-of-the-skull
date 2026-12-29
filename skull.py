@@ -8,7 +8,7 @@ from sklearn.datasets import load_digits
 
 
 # ---------- containers ----------
-NECK = {"dumbbell": 0.3, "narrow": 0.1}  # half-width of the neck, bells have radius 1
+NECK = {"dumbbell": 0.3, "narrow": 0.1, "neck50": 0.5, "neck70": 0.7}  # half-width of the neck, bells have radius 1
 
 
 def inside(shape, p):
@@ -46,11 +46,15 @@ def distances(pos):
 
 
 # ---------- data: two independent digits shown at once ----------
-def load(seed=0):
+def load(seed=0, split="old"):
+    """old: rounds 1 to 4. The other two keep 400 images that no earlier round was ever
+    scored on. calibrate: never shows them. final: they are the test set."""
     X, y = load_digits(return_X_y=True)
     X = (X / 16.0 - 0.3).astype(np.float32)
     o = np.random.default_rng(seed).permutation(len(X))
-    return X[o[:1400]], y[o[:1400]], X[o[1400:]], y[o[1400:]]
+    train, test = {"old": (o[:1400], o[1400:]), "calibrate": (o[:1000], o[1400:]),
+                   "final": (np.r_[o[:1000], o[1400:]], o[1000:1400])}[split]
+    return X[train], y[train], X[test], y[test]
 
 
 def pairs(X, y, n, rng):
@@ -189,12 +193,12 @@ def anneal(W, pos, temp, tries, rng):
 
 
 def train(shape, seed, lam, n=300, iters=4000, swaps=True, lr=2e-3, batch=64,
-          hot=0, tries=4000, one_digit=False, sealed=False, readout=None):
+          hot=0, tries=4000, one_digit=False, sealed=False, readout=None, split="old"):
     """readout=None: output units have no place. Otherwise the 20 output units live in
     the container too (the last 20 rows of pos) and their wires cost `readout` per length."""
     rng = np.random.default_rng(seed)
     places = n if readout is None else n + 20
-    Xtr, ytr, Xte, yte = load()
+    Xtr, ytr, Xte, yte = load(split=split)
     pos = container(shape, places, rng)[rng.permutation(places)]
     net = Sheet(n, rng, one_digit=one_digit, sealed=sealed)
     D = distances(pos).astype(np.float32)

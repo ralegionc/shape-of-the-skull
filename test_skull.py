@@ -111,3 +111,12 @@ def test_charged_readout_pulls_outputs_to_their_neurons():
         V = np.abs(net.p["V"])
         out[cost] = (V * sk.distances(pos)[80:, :80]).sum() / V.sum()
     assert out[0.06] < 0.6 * out[0]
+
+
+def test_final_images_are_never_seen_in_calibration():
+    ids = lambda X: {x.tobytes() for x in X}
+    a, _, b, _ = sk.load(split="calibrate")
+    c, _, d, _ = sk.load(split="final")
+    old = sk.load()[2]
+    assert not ids(d) & (ids(a) | ids(b) | ids(c)) and not ids(d) & ids(old)
+    assert (len(a), len(b), len(c), len(d)) == (1000, 397, 1397, 400)

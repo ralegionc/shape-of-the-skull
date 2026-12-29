@@ -112,7 +112,10 @@ a small neck effect is not ruled out. No ordinary network reached 0.9 midline so
 
 ### What the figure showed (found afterwards, not predicted)
 
-- **The neck went silent.** 1% of neurons there were active, against 71% elsewhere.
+- **The neck went nearly silent.** 1% of neurons there were active after the first step,
+  against 71% elsewhere. (Correction, 2026-12-28: this measure misses neurons that only
+  relay pixels at the first step. Counting those, in round 3 about 1 of the neck's 7 places
+  is in use.)
 - **The wiring split in two.** The share crossing the middle was about 0% in all 12
   dumbbells and 6.8% in the strips (p = 0.00002).
 - **The halves still need each other.** With one half silenced, the other reads its
@@ -187,8 +190,9 @@ divides its answers between two halves at a neck. That may mean it was missed.
 
 - One network size, one wiring cost, one neck width per round, small 8x8 digits, and two
   equally hard tasks.
-- About a third of the neurons end up inactive, so the network can afford to leave the neck
-  empty. A network short of neurons might not split.
+- About a fifth of the neurons end up unused, so the network can afford to leave the neck
+  nearly empty. A network short of neurons might not split. Round 5 tests this. (An earlier
+  version said a third, from the measure corrected under round 2.)
 - Wires are priced in a straight line, even where that line leaves the container.
 - Settings were calibrated on separate seeds but on the same 397 test images, so the
   accuracies may be slightly flattering.
