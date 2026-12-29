@@ -3,13 +3,17 @@
 If a neural network has to live inside a physical space, does the shape of that
 space decide its anatomy?
 
-**It decided how many brains there were, but it did not give each brain its own task.**
-In a dumbbell with a narrow neck, every network cut itself into two halves with less than
-0.1% of the wiring between them. Removing that last bit changes accuracy by 0.1 points. The two halves did not take one task each, even when every wire
-after the input had a price. They divided up the *answers* instead: one half would hold,
-say, "the left digit is a 3" and "the right digit is a 7", the other half the rest.
+**Yes, if the network has room to spare.** In a dumbbell with a narrow neck, a 300-neuron
+network usually cuts itself into two separate networks: remove every wire that crosses the
+neck and accuracy does not change. The same network in a plain strip never does this.
+Smaller networks, which need every neuron, stay in one piece. So do networks with a wide
+neck, and most networks with cheap wire.
 
-![Round 3](figures/skulls_round3.png)
+When a network does split, the halves do not take one task each. They divide up the
+*answers*: one half holds, say, "the left digit is a 3" and "the right digit is a 7", the
+other half the rest.
+
+![Round 5](figures/skulls_round5.png)
 
 ## Setup
 
@@ -21,6 +25,43 @@ Wires from the pixels are free. Wires to the outputs are free until round 3.
 
 All containers have equal area. The strip has the dumbbell's proportions but no neck.
 Images are scikit-learn's 8x8 digits. The two tasks are the same difficulty by design.
+
+## Round 5: does it need spare neurons? Yes
+
+The predictions were pushed to GitHub
+([bc76802](https://github.com/ralegionc/shape-of-the-skull/commit/bc76802)) before any of
+these 180 networks was trained. They are scored on 400 images that no earlier result was
+scored on. A network counts as split if cutting every wire across the middle costs less
+than 2 points of accuracy and both halves are in real use.
+
+| Prediction | Result | Verdict |
+|---|---|---|
+| C0: the split replicates at 300 neurons | 11 of 12, accuracy 95.0% | held |
+| C1: networks with nothing to spare still split | 0 of 12 at 100 neurons, 0 of 12 at 60 | **failed** |
+| C2: strips do not split at any size | 0 of 60 | held |
+| C3: wider necks join the halves | crossing wiring rises with width (rho 0.85); 2 of 12 split at the widest | held |
+| C4: half or double the wiring price changes little | 4 of 12 at half price, 12 of 12 at double | **failed** at half price |
+
+| Narrow neck | Neurons used | Split | Points lost by cutting (median) |
+|---|---|---|---|
+| 40 neurons | 100% | 0 of 12 | 56 |
+| 60 | 100% | 0 of 12 | 51 |
+| 100 | 97% | 0 of 12 | 29 |
+| 150 | 93% | 1 of 12 | 22 |
+| 300 | 80% | 11 of 12 | 0 |
+
+| Neck half-width (bell radius = 1), 300 neurons | 0.1 | 0.3 | 0.5 | 0.7 |
+|---|---|---|---|---|
+| Split | 11 of 12 | 12 of 12 | 8 of 12 | 2 of 12 |
+
+C1 was the test a critic would ask for, and it changed the headline. The neck still matters
+at smaller sizes, since less wiring crosses it than crosses a strip, but it does not cut the
+network in two.
+
+**What this does not separate.** Smaller networks have fewer spare neurons, but they also sit
+in smaller containers, where the neck is shorter and cheaper to cross, and their accuracy is
+lower. Any of these could be the cause. Putting a small network in a large container with
+empty places would tell them apart.
 
 ## Round 4: the split by answers, confirmed
 
@@ -188,18 +229,17 @@ divides its answers between two halves at a neck. That may mean it was missed.
 
 ## Limits
 
-- One network size, one wiring cost, one neck width per round, small 8x8 digits, and two
-  equally hard tasks.
-- About a fifth of the neurons end up unused, so the network can afford to leave the neck
-  nearly empty. A network short of neurons might not split. Round 5 tests this. (An earlier
-  version said a third, from the measure corrected under round 2.)
+- Small networks, small 8x8 digits, and two equally hard tasks. Only round 5 varies network
+  size, neck width and wiring price, one at a time.
+- The split by answers was tested at 300 neurons only.
+- Why small networks stay whole is not settled: see the end of round 5.
 - Wires are priced in a straight line, even where that line leaves the container.
-- Settings were calibrated on separate seeds but on the same 397 test images, so the
-  accuracies may be slightly flattering.
+- In rounds 1 to 4, settings were calibrated on separate seeds but on the same 397 test
+  images. Round 5 uses 400 others, and its 300-neuron accuracy is about 1.5 points lower.
 - Annealing beats greedy swapping (22 to 28% more wiring than the trained layout from a
   random start, against 81%) but does not guarantee the best layout.
-- The predictions were written before each run, but the project was not under version
-  control then, so the file history cannot prove it.
+- Predictions for rounds 1 to 4 were written before each run, but the project was not under
+  version control then, so the file history cannot prove it. Round 5's can be checked.
 - Why the answers split as they do is still a guess.
 
 ## Run it
@@ -223,8 +263,11 @@ python answers.py
 python run4.py          # round 4, about 3 minutes
 python analyze4.py
 python cut.py
+
+python run5.py          # round 5, about 10 minutes
+python analyze5.py
 ```
 
 Saved results are included, so the analysis scripts work without retraining. Calibration:
-`tune.py`, `run2.py tune` and `run3.py tune`. Side checks: `unstick.py` (does annealing beat
+`tune.py`, and `run2.py`, `run3.py` and `run5.py` with the word `tune`. Side checks: `unstick.py` (does annealing beat
 greedy swapping) and `islands.py` (how connected the wiring is). `skull.py` holds the model.
