@@ -1,0 +1,15 @@
+
+narrow: whole-network accuracy 0.965
+  own   mean 0.982 (chance 0.215) [0.969 0.976 0.98  0.98  0.983 0.983 0.984 0.985 0.986 0.986 0.987 0.991]
+  other mean 0.222 (chance 0.215) [0.18 0.19 0.21 0.21 0.21 0.21 0.22 0.22 0.23 0.23 0.25 0.29]
+  d: [0 0 1 1 2 2 2 3 3 4 6 6]  wiring across: max 0.0009 mean 0.0001
+
+strip: whole-network accuracy 0.962
+  own   mean 0.752 (chance 0.232) [0.566 0.634 0.645 0.656 0.656 0.716 0.769 0.828 0.837 0.837 0.918 0.965]
+  other mean 0.262 (chance 0.232) [0.16 0.21 0.22 0.23 0.23 0.24 0.25 0.25 0.29 0.31 0.33 0.42]
+  d: [0 0 1 1 1 1 4 4 5 6 8 8]  wiring across: max 0.1355 mean 0.0968
+
+A1 own >= 0.95: 12 of 12
+A2 other minus chance: +0.007
+A3 dumbbell > strip: p=0.00002
+A4 d >= 8: 0 of 12

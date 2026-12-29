@@ -1,0 +1,30 @@
+
+sealed: accuracy 0.976 active 167 one-task 1.00 neighbours 1.00 smaller half 0.49 (min 0.46)
+  midline mean 1.000 [1. 1. 1. 1. 1. 1. 1. 1. 1. 1. 1. 1.] >=0.9: 12
+  wiring across the middle: neurons [0. 0. 0. 0. 0. 0. 0. 0. 0. 0. 0. 0.] readout mean 0.000
+  one half alone: better digit 0.98, worse digit 0.11
+  left-digit outputs in right half: [10  0 10  0 10  0  0 10 10  0  0  0] | right-digit outputs: [ 0 10  0 10  0 10 10  0  0 10 10 10]
+
+paid: accuracy 0.967 active 195 one-task 0.38 neighbours 0.72 smaller half 0.47 (min 0.41)
+  midline mean 0.645 [0.51 0.53 0.57 0.59 0.6  0.61 0.62 0.64 0.69 0.76 0.79 0.84] >=0.9: 0
+  wiring across the middle: neurons [0.     0.     0.     0.     0.     0.     0.     0.     0.     0.
+ 0.0001 0.0005] readout mean 0.001
+  one half alone: better digit 0.21, worse digit 0.14
+  left-digit outputs in right half: [5 2 6 3 6 5 5 7 4 7 5 8] | right-digit outputs: [6 7 6 6 4 7 6 4 5 3 3 3]
+
+free: accuracy 0.968 active 208 one-task 0.12 neighbours 0.67 smaller half 0.48 (min 0.46)
+  midline mean 0.640 [0.51 0.54 0.55 0.6  0.61 0.62 0.63 0.67 0.68 0.71 0.74 0.81] >=0.9: 0
+  wiring across the middle: neurons [0. 0. 0. 0. 0. 0. 0. 0. 0. 0. 0. 0.] readout mean 0.501
+  one half alone: better digit 0.51, worse digit 0.30
+  left-digit outputs in right half: [4 3 6 5 8 6 7 7 4 5 4 3] | right-digit outputs: [4 6 8 4 8 5 8 8 5 5 4 1]
+
+strip: accuracy 0.965 active 179 one-task 0.36 neighbours 0.71 smaller half 0.46 (min 0.40)
+  midline mean 0.690 [0.51 0.57 0.6  0.62 0.64 0.69 0.73 0.74 0.75 0.76 0.8  0.87] >=0.9: 0
+  wiring across the middle: neurons [0.036  0.0512 0.0618 0.0659 0.0707 0.0814 0.0962 0.0987 0.1076 0.123
+ 0.1416 0.1491] readout mean 0.038
+  one half alone: better digit 0.29, worse digit 0.15
+  left-digit outputs in right half: [4 4 6 9 4 2 7 3 2 5 6 7] | right-digit outputs: [ 4  4  8  2  9  8  2 10  7  5  4  4]
+
+S1 paid > free: mean +0.005 (95% -0.061 to 0.075), p=0.5750
+S3 dumbbell > strip: p=0.8573
+S4 free dumbbells with <1% crossing: 12

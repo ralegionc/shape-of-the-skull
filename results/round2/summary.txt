@@ -1,0 +1,20 @@
+
+narrow sealed, 12 runs
+  accuracy 0.975 active 167 cut 0.989 (null95 0.628) neighbours 0.997 wire length 1.74 one-task 1.00 wiring 415
+  beats shuffled labels 12; midline mean 0.977: [0.72 1.   1.   1.   1.   1.   1.   1.   1.   1.   1.   1.  ]
+  tilt within 30: 6 [ 0  0  0  0  0  0 51 51 54 54 57 66]
+  wiring that joins neurons of different tasks: 0.00
+
+narrow both, 12 runs
+  accuracy 0.971 active 210 cut 0.750 (null95 0.617) neighbours 0.697 wire length 1.73 one-task 0.16 wiring 386
+  beats shuffled labels 12; midline mean 0.673: [0.52 0.55 0.59 0.62 0.62 0.62 0.71 0.71 0.72 0.74 0.8  0.89]
+  tilt within 30: 2 [ 3  9 36 45 45 48 57 57 66 69 75 81]
+  wiring that joins neurons of different tasks: 0.27
+
+strip both, 12 runs
+  accuracy 0.970 active 190 cut 0.737 (null95 0.621) neighbours 0.661 wire length 1.76 one-task 0.15 wiring 379
+  beats shuffled labels 10; midline mean 0.648: [0.53 0.56 0.58 0.58 0.59 0.61 0.62 0.68 0.69 0.76 0.78 0.79]
+  tilt within 30: 5 [ 9 12 12 30 30 39 42 48 48 69 72 84]
+  wiring that joins neurons of different tasks: 0.30
+
+Q2 midline dumbbell > strip: p=0.2352

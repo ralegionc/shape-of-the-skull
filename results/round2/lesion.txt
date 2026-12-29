@@ -1,0 +1,14 @@
+accuracy on (left digit, right digit), 0.10 = chance
+20 reproduced left half alone (0.19, 0.32) right half alone (0.48, 0.34)
+21 reproduced left half alone (0.14, 0.42) right half alone (0.76, 0.26)
+22 reproduced left half alone (0.23, 0.61) right half alone (0.49, 0.38)
+23 reproduced left half alone (0.44, 0.29) right half alone (0.38, 0.50)
+24 reproduced left half alone (0.52, 0.25) right half alone (0.28, 0.41)
+25 reproduced left half alone (0.42, 0.26) right half alone (0.24, 0.49)
+26 reproduced left half alone (0.51, 0.24) right half alone (0.28, 0.52)
+27 reproduced left half alone (0.22, 0.50) right half alone (0.19, 0.46)
+28 reproduced left half alone (0.50, 0.31) right half alone (0.57, 0.33)
+29 reproduced left half alone (0.60, 0.21) right half alone (0.23, 0.47)
+30 reproduced left half alone (0.39, 0.33) right half alone (0.35, 0.43)
+31 reproduced left half alone (0.31, 0.50) right half alone (0.38, 0.21)
+a half alone: its better digit 0.49, its worse digit 0.27; worse digit ranges 0.14 to 0.38

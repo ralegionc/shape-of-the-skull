@@ -1,0 +1,4 @@
+narrow: accuracy whole 0.966 | cut at the middle: 0.01% of wiring, accuracy 0.965, largest loss 0.010 | cut at the thinnest line: 0.36% (least 0.00%), accuracy 0.879
+  digit imbalance between halves: mean 2.46, random sharing 1.79, p(random is at least this uneven) = 0.019
+strip: accuracy whole 0.963 | cut at the middle: 9.18% of wiring, accuracy 0.559, largest loss 0.676 | cut at the thinnest line: 6.84% (least 3.51%), accuracy 0.659
+  digit imbalance between halves: mean 3.38, random sharing 1.77, p(random is at least this uneven) = 0.000
