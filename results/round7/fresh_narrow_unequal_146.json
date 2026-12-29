@@ -1,0 +1,1 @@
+{"shape": "narrow", "kind": "unequal", "seed": 146, "acc": 0.82425, "acc_first": 0.94825, "acc_last": 0.70025, "used": 0.81, "n_used": 243.0, "small": 0.4279835390946502, "cross": 0.0005211744573898613, "loss": 0.9819595217704773, "wire": 47.29392614232062, "right_first": 5.0, "right_last": 1.0, "right_all": 6.0, "acc_cut": 0.824125}

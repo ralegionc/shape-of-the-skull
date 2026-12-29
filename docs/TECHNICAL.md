@@ -13,7 +13,8 @@ Networks with a wide neck, and most networks with cheap wire, also stay in one p
 
 When a network does split, the halves do not take one task each. They divide up the
 *answers*: one half holds, say, "the left digit is a 3" and "the right digit is a 7", the
-other half the rest.
+other half the rest. Which half gets which answer depends mostly on where the output units
+happened to start (round 7).
 
 ![Round 5](../figures/skulls_round5.png)
 
@@ -27,6 +28,60 @@ Wires from the pixels are free. Wires to the outputs are free until round 3.
 
 All containers have equal area. The strip has the dumbbell's proportions but no neck.
 Images are scikit-learn's 8x8 digits. The two tasks are the same difficulty by design.
+
+## Round 7: spare neurons, shared answers, other tasks
+
+The predictions, code and calibration were pushed
+([6dea092](https://github.com/ralegionc/shape-of-the-skull/commit/6dea092)) before any of
+these 156 networks was trained. Digits are scored on 400 images that were training images in
+every earlier round and are held out here. Seeds 140 to 151.
+
+![Round 7](../figures/skulls_round7.png)
+
+| Prediction | Result | Verdict |
+|---|---|---|
+| F0: two digits, 300 neurons still split | 12 of 12 | held |
+| F1: four digits, 300 neurons mostly stay whole (at most 6 split) | 9 of 12 split | **failed** |
+| F2: four digits, 600 neurons, same container size, split | 11 of 12 | held |
+| G1: neurons that see one digit still do not give one digit per half | 0 of 12 grouped | held |
+| G2: a fully sorted start stays sorted | 12 of 12 grouped | held |
+| G3: the sorted start ends cheaper than the random start | cheaper in 5 of 12, p = 0.77 | **failed** |
+| H1: letters split | 11 of 12 | held |
+| H2: one clear and one noisy digit split | 12 of 12 | held |
+| H3: strips do not split (at most 2 of 12 in each arm) | 0, 0, 0 and 1 of 12 | held |
+
+| Narrow neck | Accuracy | Neurons used | Split | Grouped by image |
+|---|---|---|---|---|
+| two digits | 95.9% | 80% | 12 of 12 | 1 of 12 |
+| three digits | 94.2% | 88% | 12 of 12 | 0 of 12 (first against last digit) |
+| four digits | 92.2% | 92% | 9 of 12 | 0 of 12 (first against last digit) |
+| four digits, 600 neurons | 95.4% | 86% | 11 of 12 | 1 of 12 (first against last digit) |
+| outputs start sorted | 96.0% | 70% | 12 of 12 | 10 of 12 |
+| each neuron sees one digit | 96.3% | 76% | 12 of 12 | 0 of 12 |
+| one digit each, all start sorted | 96.4% | 67% | 12 of 12 | 12 of 12 |
+| letters | 84.2% | 83% | 11 of 12 | 0 of 12 |
+| clear and noisy digit | 95.2% and 70.5% | 85% | 12 of 12 | 1 of 12 |
+
+- **The spare-neuron guess is not supported.** With twice the work, 9 of 12 networks still
+  split. By the reading fixed beforehand this is between support and rejection (10 or more).
+  More work does make cutting cost slightly more (p = 0.002 on points lost, not registered),
+  but the change in split counts is not significant (12 against 9, p = 0.22), nor is the
+  recovery with 600 neurons (9 against 11, p = 0.59). The share of neurons in use does not
+  predict splitting either: four digits at 300 neurons use 92% and mostly split, while in
+  round 6 two digits at 150 neurons used 93% and mostly did not.
+- **The division of answers comes from the starting layout.** Each half can take one image:
+  such a layout is stable when it is the starting point. It just is not reached from a random
+  start, even when no neuron sees both images. Checked afterwards: from random starts, 83%
+  (both digits seen) and 85% (one digit seen) of the outputs end in the half where they
+  started, against 50% by chance.
+- **Sorted is not measurably better.** G3 failed, so there is no evidence that the network
+  misses a cheaper solution. The sum in G3 is almost entirely wiring, and the optimiser does
+  not minimise exactly that sum, so this is a weak test of which layout is best.
+- The layout was fixed by the annealing schedule used here. A slower or hotter one might
+  forget the start.
+- Moving the limit for a split to 1 or 5 points gives 7 or 9 of 12 for four digits, so F1
+  fails at either. With 1 point, F2 would also fail (9 of 12). Six networks retrained from
+  scratch came out bit for bit identical.
 
 ## Round 6: network size or container size? Mostly network size
 
@@ -71,7 +126,7 @@ neurons and the 20 outputs.
   neurons. Four networks retrained from scratch came out bit for bit identical.
 
 **What is still open.** This shows that the count of neurons matters, not why. Having neurons
-to spare is the natural guess, but it was not manipulated here. Stretching a container is
+to spare is the natural guess, but it was not manipulated here, and round 7 did not support it. Stretching a container is
 also the same as raising the price of wire, so "container size" and "wire price" are one
 effect in this model. The predictions were written before the run but not committed, so
 their date cannot be checked. The 400 test images were already used to score round 5.
@@ -278,18 +333,19 @@ divides its answers between two halves at a neck. That may mean it was missed.
 
 ## Limits
 
-- Small networks, small 8x8 digits, and two equally hard tasks. Only rounds 5 and 6
-  vary network size, container size, neck width and wiring price.
+- Small networks and small images: 8x8 digits, and 16x16 letters in one arm. Only rounds 5
+  and 6 vary network size, container size, neck width and wiring price.
 - The split by answers was tested at 300 neurons only.
-- Why small networks stay whole is not settled: see the end of round 6.
+- Why small networks stay whole is not known. Round 7 did not support the spare-neuron guess.
 - Wires are priced in a straight line, even where that line leaves the container.
 - In rounds 1 to 4, settings were calibrated on separate seeds but on the same 397 test
   images. Rounds 5 and 6 use 400 others, and their 300-neuron accuracy is about 1.5 points lower.
 - Annealing beats greedy swapping (22 to 28% more wiring than the trained layout from a
   random start, against 81%) but does not guarantee the best layout.
-- Every round's predictions were written before its run, but only round 5's were committed
-  first, so only those can be checked in the file history.
-- Why the answers split as they do is still a guess.
+- Every round's predictions were written before its run, but only those of rounds 5 and 7
+  were committed first, so only those can be checked in the file history.
+- The answers split as they do mostly because of the starting layout, under this annealing
+  schedule. Other schedules were not tried.
 
 ## Run it
 
@@ -318,6 +374,10 @@ python analyze5.py
 
 python run6.py          # round 6, about 15 minutes
 python analyze6.py
+
+python run7.py          # round 7, about 30 minutes
+python analyze7.py
+python figure7.py
 ```
 
 Saved results are included, so the analysis scripts work without retraining. Calibration:

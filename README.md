@@ -34,7 +34,13 @@ Easy: cut every wire that goes through the middle. If the network still works ju
 
 **A wide neck doesn't split it,** and neither does cheap wire most of the time.
 
-**The big surprise: how they share the work.** Two rooms and two digits, so surely one room takes the left digit and the other the right? No. They share out the *answers*. One half knows, say, "the left digit is a 3" and "the right digit is a 7", and the other half knows the rest. I still don't know exactly why.
+**The big surprise: how they share the work.** Two rooms and two digits, so surely one room takes the left digit and the other the right? No. They share out the *answers*. One half knows, say, "the left digit is a 3" and "the right digit is a 7", and the other half knows the rest.
+
+**Why? Mostly because of where things started.** Every answer has a place in the box too, and it begins at a random spot. About 8 in 10 finish in the room where they began. When I started the answers sorted, left digit in one room and right digit in the other, 10 of 12 networks stayed that way. When every neuron also saw only one digit and started on its own side, all 12 did. The network doesn't choose a neat division of work. It keeps the one it was given.
+
+![Where the answers end up, and what happens with harder and different tasks](figures/skulls_round7.png)
+
+**It isn't only this task.** Networks also split when reading printed letters (11 of 12), and when one digit was clear and the other noisy (12 of 12).
 
 ## Try it yourself
 
@@ -43,17 +49,17 @@ git clone https://github.com/ralegionc/shape-of-the-skull
 cd shape-of-the-skull
 pip install -r requirements.txt
 python -m pytest -q
-python run6.py
-python analyze6.py
+python run7.py
+python analyze7.py
 ```
 
-You don't need a graphics card. `run6.py` takes about 15 minutes with eight processor cores.
+You don't need a graphics card. `run7.py` takes about 30 minutes with eight processor cores.
 
 ## What it can't tell you
 
 - **This isn't a brain.** It's a very simple model with 300 neurons, and it doesn't explain why real brains have two halves.
-- **The reason isn't completely clear.** The number of neurons matters, but I haven't shown why. My guess is that a large network has neurons to spare, so it can afford to separate.
-- **It's one task** with very small pictures of digits.
+- **The reason isn't completely clear.** The number of neurons matters, but I don't know why. My guess was that a large network has neurons to spare. So I gave 300 neurons four digits instead of two, and expected most to stay whole. 9 of 12 still split, so that guess isn't supported.
+- **The tasks are small:** tiny pictures of digits and printed letters.
 
 ## Finding your way around the code
 
@@ -62,6 +68,8 @@ You don't need a graphics card. `run6.py` takes about 15 minutes with eight proc
 | `skull.py` | The network, the container and the learning |
 | `run5.py`, `analyze5.py` | Network size, neck width and wire price |
 | `run6.py`, `analyze6.py` | Small networks in big boxes, and the other way round |
+| `run7.py`, `analyze7.py` | Harder tasks, other tasks, and sorted starts |
+| `letters.py` | Draws the printed letters |
 | `cut.py` | Cuts the wires in the middle |
 | `answers.py` | Which half knows which answers |
 
@@ -69,4 +77,4 @@ Start with `skull.py`. It's a good place to see a neural network without any lib
 
 ## Want the details?
 
-The [technical write-up](docs/TECHNICAL.md) has all six rounds, and [PREDICTIONS.md](PREDICTIONS.md) has what I expected before each.
+The [technical write-up](docs/TECHNICAL.md) has all seven rounds, and [PREDICTIONS.md](PREDICTIONS.md) has what I expected before each.
