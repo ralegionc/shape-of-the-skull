@@ -120,3 +120,31 @@ def test_final_images_are_never_seen_in_calibration():
     old = sk.load()[2]
     assert not ids(d) & (ids(a) | ids(b) | ids(c)) and not ids(d) & ids(old)
     assert (len(a), len(b), len(c), len(d)) == (1000, 397, 1397, 400)
+
+
+def test_empty_places_change_nothing_unless_asked():
+    a = sk.train("narrow", 5, 0.06, n=40, iters=200, hot=0.3, tries=300, readout=0.06)
+    b = sk.train("narrow", 5, 0.06, n=40, iters=200, hot=0.3, tries=300, readout=0.06, room=60, roam=True)
+    assert a[1].shape == b[1].shape == (60, 2) and np.array_equal(a[1], b[1])
+    assert np.array_equal(a[0].p["W"], b[0].p["W"])
+
+
+def test_fixed_holes_stay_empty_and_roaming_neurons_huddle():
+    kw = dict(n=40, iters=400, hot=0.3, tries=800, readout=0.06)
+    lattice = sk.container("narrow", 200, np.random.default_rng(5))
+    start = sk.train("narrow", 5, 0.06, room=200, swaps=False, **kw)[1]
+    fixed = sk.train("narrow", 5, 0.06, room=200, **kw)[1]
+    roam = sk.train("narrow", 5, 0.06, room=200, roam=True, **kw)[1]
+    order = lambda p: p[np.lexsort(p.T)]
+    assert np.allclose(order(fixed), order(start)) and not np.allclose(order(roam), order(start))
+    for p in (fixed, roam):  # one unit per place, and only real places
+        near = np.sqrt(((p[:, None] - lattice[None]) ** 2).sum(-1))
+        assert np.allclose(near.min(1), 0) and len(set(near.argmin(1))) == 60
+    assert sk.distances(roam).mean() < 0.8 * sk.distances(fixed).mean()
+
+
+def test_scaling_the_container_is_the_same_as_scaling_the_price():
+    kw = dict(n=40, iters=200, hot=0.3, tries=300)
+    a = sk.train("narrow", 5, 0.06, readout=0.06, scale=0.5, **kw)
+    b = sk.train("narrow", 5, 0.03, readout=0.03, **kw)
+    assert np.allclose(a[1], b[1] * 0.5) and np.allclose(a[0].p["W"], b[0].p["W"], atol=1e-3)

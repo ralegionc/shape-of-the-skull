@@ -5,11 +5,11 @@ For a plain-language introduction, start with the [README](../README.md).
 If a neural network has to live inside a physical space, does the shape of that
 space decide its anatomy?
 
-**Yes, if the network has room to spare.** In a dumbbell with a narrow neck, a 300-neuron
+**Yes, if the network has enough neurons.** In a dumbbell with a narrow neck, a 300-neuron
 network usually cuts itself into two separate networks: remove every wire that crosses the
 neck and accuracy does not change. The same network in a plain strip never does this.
-Smaller networks, which need every neuron, stay in one piece. So do networks with a wide
-neck, and most networks with cheap wire.
+Networks of 100 neurons or fewer almost never split, even in the large container (round 6).
+Networks with a wide neck, and most networks with cheap wire, also stay in one piece.
 
 When a network does split, the halves do not take one task each. They divide up the
 *answers*: one half holds, say, "the left digit is a 3" and "the right digit is a 7", the
@@ -28,7 +28,55 @@ Wires from the pixels are free. Wires to the outputs are free until round 3.
 All containers have equal area. The strip has the dumbbell's proportions but no neck.
 Images are scikit-learn's 8x8 digits. The two tasks are the same difficulty by design.
 
-## Round 5: does it need spare neurons? Yes
+## Round 6: network size or container size? Mostly network size
+
+In round 5 the small networks also had small containers. Here the two are separated, with
+228 new networks (seeds 120 to 131). The large container has 320 places, enough for 300
+neurons and the 20 outputs.
+
+![Round 6](../figures/skulls_round6.png)
+
+| Split, out of 12 (narrow neck) | 60 neurons | 100 | 150 | 300 |
+|---|---|---|---|---|
+| **fit**: container just large enough | 0 | 0 | 3 | 12 |
+| **holes**: large container, random fixed gaps | 1 | 1 | 10 | |
+| **roam**: large container, free to move into gaps | 0 | 0 | 1 | |
+
+| Split, out of 12 | squeezed to the 60-neuron size | 100 | 150 |
+|---|---|---|---|
+| **squeezed**: 300 neurons in a small container | 4 | 8 | 10 |
+
+| Prediction | Result | Verdict |
+|---|---|---|
+| E0: 300 neurons split, 100 do not | 12 of 12, 0 of 12 | held |
+| E1: with holes, small networks still do not split | 1 of 12 at 60, 1 of 12 at 100 | held |
+| E2: free to move, small networks gather in one room | 12 of 12 at 60, 12 of 12 at 100 | held |
+| E3: 300 neurons squeezed to the 100-neuron size split less often (at most 8 of 12) | 8 of 12 | held, exactly at the limit |
+| E4: strips with holes do not split | 0 of 36 | held |
+
+- **The number of neurons matters.** In the same small container, 0 of 12 networks split with
+  100 neurons and 8 of 12 with 300 (Fisher p = 0.001). In the same large container it is
+  1 of 12 against 12 of 12.
+- **The container matters too, near the boundary.** At 150 neurons, the large container takes
+  it from 3 of 12 to 10 of 12 (p = 0.01; not a registered test). Squeezing 300 neurons
+  lowers the count from 12 to 4 at the smallest size (p = 0.001), but 8 against 12 at the
+  100-neuron size is not significant alone (p = 0.09).
+- **A larger container always thins the bridge.** With holes, less wiring crosses the middle
+  at every size (3.4% to 0.4% at 100 neurons). But the few wires left still matter: cutting
+  them costs a median of 27 points at 100 neurons.
+- **Free to move, a small network does not split, it huddles.** It fills one room and leaves
+  the other to a few unused neurons. These networks lose nothing when cut, because there is
+  nothing on the other side, so they do not count as split.
+- Moving the limit for a split from 2 points to 1 or 5 changes no conclusion at 60 or 100
+  neurons. Four networks retrained from scratch came out bit for bit identical.
+
+**What is still open.** This shows that the count of neurons matters, not why. Having neurons
+to spare is the natural guess, but it was not manipulated here. Stretching a container is
+also the same as raising the price of wire, so "container size" and "wire price" are one
+effect in this model. The predictions were written before the run but not committed, so
+their date cannot be checked. The 400 test images were already used to score round 5.
+
+## Round 5: does it need spare neurons?
 
 The predictions were pushed to GitHub
 ([bc76802](https://github.com/ralegionc/shape-of-the-skull/commit/bc76802)) before any of
@@ -62,8 +110,7 @@ network in two.
 
 **What this does not separate.** Smaller networks have fewer spare neurons, but they also sit
 in smaller containers, where the neck is shorter and cheaper to cross, and their accuracy is
-lower. Any of these could be the cause. Putting a small network in a large container with
-empty places would tell them apart.
+lower. Any of these could be the cause. Round 6 separates the first two.
 
 ## Round 4: the split by answers, confirmed
 
@@ -231,17 +278,17 @@ divides its answers between two halves at a neck. That may mean it was missed.
 
 ## Limits
 
-- Small networks, small 8x8 digits, and two equally hard tasks. Only round 5 varies network
-  size, neck width and wiring price, one at a time.
+- Small networks, small 8x8 digits, and two equally hard tasks. Only rounds 5 and 6
+  vary network size, container size, neck width and wiring price.
 - The split by answers was tested at 300 neurons only.
-- Why small networks stay whole is not settled: see the end of round 5.
+- Why small networks stay whole is not settled: see the end of round 6.
 - Wires are priced in a straight line, even where that line leaves the container.
 - In rounds 1 to 4, settings were calibrated on separate seeds but on the same 397 test
-  images. Round 5 uses 400 others, and its 300-neuron accuracy is about 1.5 points lower.
+  images. Rounds 5 and 6 use 400 others, and their 300-neuron accuracy is about 1.5 points lower.
 - Annealing beats greedy swapping (22 to 28% more wiring than the trained layout from a
   random start, against 81%) but does not guarantee the best layout.
-- Predictions for rounds 1 to 4 were written before each run, but the project was not under
-  version control then, so the file history cannot prove it. Round 5's can be checked.
+- Every round's predictions were written before its run, but only round 5's were committed
+  first, so only those can be checked in the file history.
 - Why the answers split as they do is still a guess.
 
 ## Run it
@@ -268,6 +315,9 @@ python cut.py
 
 python run5.py          # round 5, about 10 minutes
 python analyze5.py
+
+python run6.py          # round 6, about 15 minutes
+python analyze6.py
 ```
 
 Saved results are included, so the analysis scripts work without retraining. Calibration:

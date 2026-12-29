@@ -170,15 +170,16 @@ def swap(W, pos, max_swaps=60):
     return pos
 
 
-def anneal(W, pos, temp, tries, rng):
+def anneal(W, pos, temp, tries, rng, units=None):
     """Metropolis swapping: a trade that lengthens the wiring by d still happens
-    with probability exp(-d / T). T is temp times the average wiring per neuron."""
+    with probability exp(-d / T). T is temp times the average wiring per neuron.
+    units: how many rows of W are real, when the rest are empty places."""
     n = len(W)
     S = np.abs(W) + np.abs(W).T
     np.fill_diagonal(S, 0)
     S = S.astype(np.float64)
     D = distances(pos)
-    T = temp * (S * D).sum() / n
+    T = temp * (S * D).sum() / (units or n)
     at = np.arange(n)  # at[i] is the place neuron i occupies
     I, J = rng.integers(0, n, (2, tries))
     bar = T * -np.log(rng.random(tries))
@@ -193,33 +194,39 @@ def anneal(W, pos, temp, tries, rng):
 
 
 def train(shape, seed, lam, n=300, iters=4000, swaps=True, lr=2e-3, batch=64,
-          hot=0, tries=4000, one_digit=False, sealed=False, readout=None, split="old"):
+          hot=0, tries=4000, one_digit=False, sealed=False, readout=None, split="old",
+          room=None, roam=False, scale=1):
     """readout=None: output units have no place. Otherwise the 20 output units live in
-    the container too (the last 20 rows of pos) and their wires cost `readout` per length."""
+    the container too (the last 20 rows of pos) and their wires cost `readout` per length.
+    room: build a container with this many places, more than are needed. roam: neurons may
+    move into the empty places. Otherwise the empty places are fixed holes, picked at random.
+    scale: stretch or squeeze the container without changing how many places it has."""
     rng = np.random.default_rng(seed)
-    places = n if readout is None else n + 20
+    units = n if readout is None else n + 20
+    room = room or units
+    places = room if roam else units  # rows of pos: neurons, outputs, then empty places
     Xtr, ytr, Xte, yte = load(split=split)
-    pos = container(shape, places, rng)[rng.permutation(places)]
+    pos = container(shape, room, rng)[rng.permutation(room)[:places]] * scale
     net = Sheet(n, rng, one_digit=one_digit, sealed=sealed)
     D = distances(pos).astype(np.float32)
     for it in range(iters):
         _, g = net.loss_grad(*pairs(Xtr, ytr, batch, rng))
         rate = lr * (1 if it < iters * 0.7 else 0.25)
-        net.step(g, rate, lam * D[:n, :n] if lam else None, readout * D[n:, :n] if readout else None)
+        net.step(g, rate, lam * D[:n, :n] if lam else None, readout * D[n:units, :n] if readout else None)
         if swaps and it % 40 == 39:
             wires = net.p["W"]
-            if readout is not None:
+            if places > n:
                 wires = np.zeros((places, places), np.float32)
                 wires[:n, :n] = net.p["W"]
                 if readout:
-                    wires[n:, :n] = net.p["V"] * (readout / lam)
+                    wires[n:units, :n] = net.p["V"] * (readout / lam)
             cool = 1 - it / (iters * 0.7)  # cold for the last 30% of training
             if hot and cool > 0:
-                pos = anneal(wires, pos, hot * cool**2, tries, rng)
+                pos = anneal(wires, pos, hot * cool**2, tries, rng, units)
             else:
                 pos = swap(wires, pos)
             D = distances(pos).astype(np.float32)
-    return net, pos, (Xte, yte)
+    return net, pos[:units], (Xte, yte)
 
 
 # ---------- measurements ----------

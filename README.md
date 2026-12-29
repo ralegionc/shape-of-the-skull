@@ -24,7 +24,13 @@ Easy: cut every wire that goes through the middle. If the network still works ju
 
 **With 300 neurons, the neck splits the network** in 11 of 12 tries. In the plain strip it never happened. When I cut the strip in the middle, the accuracy fell from 96% to 56%.
 
-**Small networks stay together.** With 100 neurons or fewer, not one of them split. I'd predicted that they would. It looks as if a network needs neurons to spare before it can afford to separate.
+**Small networks stay together.** With 100 neurons or fewer, not one of them split. I'd predicted that they would.
+
+**But was it the small network, or its small box?** Small networks had also been living in smaller boxes. So I put 100 neurons in the big box, spread over both rooms, with empty places in between. Only 1 of 12 split. Then I squeezed 300 neurons into the small box, and 8 of 12 split. So the number of neurons matters most. The box still counts, though: with 150 neurons, moving to the big box took it from 3 splits in 12 to 10.
+
+![Small networks in a big container, and a large one in a small container](figures/skulls_round6.png)
+
+**Small networks huddle.** When the neurons were allowed to move into the empty places, all 24 networks with 60 or 100 neurons packed themselves into one room and left the other one empty.
 
 **A wide neck doesn't split it,** and neither does cheap wire most of the time.
 
@@ -37,16 +43,16 @@ git clone https://github.com/ralegionc/shape-of-the-skull
 cd shape-of-the-skull
 pip install -r requirements.txt
 python -m pytest -q
-python run5.py
-python analyze5.py
+python run6.py
+python analyze6.py
 ```
 
-You don't need a graphics card. `run5.py` takes about ten minutes with eight processor cores.
+You don't need a graphics card. `run6.py` takes about 15 minutes with eight processor cores.
 
 ## What it can't tell you
 
 - **This isn't a brain.** It's a very simple model with 300 neurons, and it doesn't explain why real brains have two halves.
-- **The reason isn't completely clear.** Smaller networks also live in smaller boxes, where the neck is shorter. That could play a role too.
+- **The reason isn't completely clear.** The number of neurons matters, but I haven't shown why. My guess is that a large network has neurons to spare, so it can afford to separate.
 - **It's one task** with very small pictures of digits.
 
 ## Finding your way around the code
@@ -54,8 +60,8 @@ You don't need a graphics card. `run5.py` takes about ten minutes with eight pro
 | File | What it does |
 |---|---|
 | `skull.py` | The network, the container and the learning |
-| `run5.py` | The last and most careful experiment |
-| `analyze5.py` | Its results |
+| `run5.py`, `analyze5.py` | Network size, neck width and wire price |
+| `run6.py`, `analyze6.py` | Small networks in big boxes, and the other way round |
 | `cut.py` | Cuts the wires in the middle |
 | `answers.py` | Which half knows which answers |
 
@@ -63,4 +69,4 @@ Start with `skull.py`. It's a good place to see a neural network without any lib
 
 ## Want the details?
 
-The [technical write-up](docs/TECHNICAL.md) has all five rounds, and [PREDICTIONS.md](PREDICTIONS.md) has what I expected before each.
+The [technical write-up](docs/TECHNICAL.md) has all six rounds, and [PREDICTIONS.md](PREDICTIONS.md) has what I expected before each.

@@ -113,3 +113,39 @@ costs less than 2 points of accuracy, and each half holds at least 20% of the us
 
 The 40 and 150 neuron arms are reported without a prediction. Smaller containers also have
 a shorter neck measured in neuron spacings, which works against a split.
+
+# Round 6, written before its run: network size or container size?
+
+Small networks did not split in round 5, but they also sat in smaller containers, with
+shorter wires and shorter necks. This round separates the two.
+
+- **fit**: each network in a container that just holds it, as before.
+- **holes**: 60, 100 or 150 neurons (plus 20 outputs) in the 320-place container that the
+  300-neuron network fills. The empty places are picked at random and stay empty, so both
+  rooms are occupied and the neck has its full length.
+- **roam**: the same, but neurons may move into the empty places.
+- **squeezed**: 300 neurons in a container shrunk to the size a 60, 100 or 150 neuron
+  network would get. No empty places, all distances shorter.
+- Strips for **holes** and **roam**. Seeds 120 to 131, 12 runs per arm, 19 arms, 228
+  networks. Everything else, including the definition of split, as in round 5.
+- Calibration (seeds 100 to 102, narrow neck, holes and roam) showed only accuracy and
+  neurons used. Accuracy with holes was 0.87, 0.92 and 0.94 at 60, 100 and 150 neurons.
+- Known beforehand: squeezing a container is the same as cutting the wiring price by the
+  same factor. Squeezing to the 60-neuron size is half price, which gave 4 of 12 in round 5.
+  So E3 is only partly a guess.
+
+How the main result will be read, at 100 neurons with **holes**: 10 or more of 12 split means
+the container was the reason small networks stayed whole. 2 or fewer means it was not. Anything
+between means both matter.
+
+- **E0, replication.** 300 neurons: at least 10 of 12 split. 100 neurons, fit: at most 2.
+- **E1, a big container is not enough.** With holes, at most 2 of 12 split at 60 and at
+  most 2 of 12 at 100.
+- **E2, given the choice, small networks gather in one room.** With roam, the emptier room
+  holds under 20% of the used neurons in at least 10 of 12 networks, at 60 and at 100.
+- **E3, spare neurons are not enough either.** 300 neurons squeezed to the 100-neuron size
+  split less often than at full size: at most 8 of 12.
+- **E4, it is still the neck.** At most 2 of 12 strips with holes split, at each size.
+
+These were not committed or pushed before the run, so unlike round 5's their date cannot be
+checked by others. The 400 test images are the ones round 5 was scored on.

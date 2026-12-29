@@ -1,0 +1,1 @@
+{"shape": "narrow", "kind": "squeezed", "n": 100, "seed": 128, "acc": 0.965875, "used": 0.8866666666666667, "small": 0.5, "cross": 0.003390965983271599, "neck_places": 6.0, "neck_used": 3.0, "acc_cut": 0.615875}
