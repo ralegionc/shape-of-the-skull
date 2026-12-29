@@ -120,6 +120,9 @@ def test_final_images_are_never_seen_in_calibration():
     old = sk.load()[2]
     assert not ids(d) & (ids(a) | ids(b) | ids(c)) and not ids(d) & ids(old)
     assert (len(a), len(b), len(c), len(d)) == (1000, 397, 1397, 400)
+    a, _, b, _ = sk.load(split="calibrate7")
+    c, _, f, _ = sk.load(split="fresh")
+    assert not ids(f) & (ids(a) | ids(b) | ids(c) | ids(d) | ids(old)) and len(f) == 400
 
 
 def test_empty_places_change_nothing_unless_asked():
@@ -148,3 +151,46 @@ def test_scaling_the_container_is_the_same_as_scaling_the_price():
     a = sk.train("narrow", 5, 0.06, readout=0.06, scale=0.5, **kw)
     b = sk.train("narrow", 5, 0.03, readout=0.03, **kw)
     assert np.allclose(a[1], b[1] * 0.5) and np.allclose(a[0].p["W"], b[0].p["W"], atol=1e-3)
+
+
+def test_gradients_with_four_images():
+    rng = np.random.default_rng(0)
+    net = sk.Sheet(20, rng, dtype=np.float64, tasks=4, n_in=256)
+    x, ys = rng.normal(size=(12, 256)), rng.integers(0, 10, (4, 12))
+    _, g = net.loss_grad(x, *ys)
+    assert net.p["V"].shape == (40, 20)
+    for k, P in net.p.items():
+        idx = np.argwhere(np.abs(g[k]) > 1e-6)
+        for i in map(tuple, rng.permutation(idx)[:15]):
+            old = P[i]
+            P[i] = old + 1e-6; up = net.loss_grad(x, *ys)[0]
+            P[i] = old - 1e-6; down = net.loss_grad(x, *ys)[0]
+            P[i] = old
+            assert np.isclose((up - down) / 2e-6, g[k][i], rtol=1e-4, atol=1e-8), (k, i)
+
+
+def test_noise_only_touches_the_last_image():
+    X, y = sk.load()[:2]
+    a = sk.pairs(X, y, 50, np.random.default_rng(1))
+    b = sk.pairs(X, y, 50, np.random.default_rng(1), noise=0.5)
+    assert np.array_equal(a[0][:, :64], b[0][:, :64]) and abs((b[0] - a[0])[:, 64:].std() - 0.5) < 0.03
+    assert np.array_equal(a[2], b[2])
+
+
+@pytest.mark.parametrize("neurons", [False, True])
+def test_planting_sorts_by_image_and_keeps_places(neurons):
+    pos = sk.container("narrow", 320, np.random.default_rng(4))[np.random.default_rng(0).permutation(320)]
+    q = sk.plant_by_image(pos, 300, neurons)
+    order = lambda p: p[np.lexsort(p.T)]
+    assert np.array_equal(order(pos), order(q))
+    assert (q[300:310, 0] <= 0).all() and (q[310:, 0] > 0).all()
+    if neurons:
+        assert ((q[:300, 0] > 0) == np.arange(300) % 2).mean() > 0.95
+
+
+def test_letters_are_repeatable_and_learnable():
+    from letters import letters
+    a, ya, b, yb = letters(700, 200)
+    assert np.array_equal(a, letters(700, 200)[0]) and a.shape == (500, 256)
+    near = ya[((b[:, None] - a[None]) ** 2).sum(-1).argmin(1)]
+    assert (near == yb).mean() > 0.5

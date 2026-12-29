@@ -149,3 +149,57 @@ between means both matter.
 
 These were not committed or pushed before the run, so unlike round 5's their date cannot be
 checked by others. The 400 test images are the ones round 5 was scored on.
+
+# Round 7, written before its run: spare neurons, shared answers, other tasks
+
+Three questions left open by round 6. Seeds 140 to 151, 12 runs per arm, 13 arms in
+`run7.py`, 156 networks. Narrow neck unless stated. Everything else as in round 5,
+including the definition of split. Digits are scored on 400 images that were training
+images in every earlier round, held out here. Calibration never showed them.
+
+Calibration (seeds 100 to 102, narrow neck) showed only accuracy and neurons used:
+
+| Arm | Accuracy | Neurons used |
+|---|---|---|
+| two digits, 300 neurons | 0.95 | 81% |
+| three digits, 300 | 0.93 | 89% |
+| four digits, 300 | 0.91 | 92% |
+| four digits, 600, squeezed into the same container | 0.94 | 87% |
+| two digits, outputs start sorted by digit | 0.96 | 73% |
+| each neuron sees one digit | 0.96 | 77% |
+| each neuron sees one digit, everything starts sorted | 0.96 | 66% |
+| two letters (16x16, drawn from matplotlib's fonts) | 0.87 | 84% |
+| one clear digit, one noisy digit | 0.95 and 0.70 | 87% |
+
+The letters were made easier once, because accuracy was only 0.71 at first.
+
+**Does a network need spare neurons to split?** Same 300 neurons, more work.
+
+- **F0, replication.** Two digits: at least 10 of 12 split.
+- **F1, more work joins the halves.** Four digits: at most 6 of 12 split.
+- **F2, more neurons part them again.** Four digits with 600 neurons in a container of the
+  same size: at least 10 of 12 split.
+- Reading: F1 and F2 both holding supports the spare-neuron guess. 10 or more of 12 splitting
+  with four digits and 300 neurons rejects it. Four digits also bring 20 more output units
+  and pixels, so F1 alone would not be enough. Three digits is reported without a prediction.
+
+**Why do the halves share out the answers?** Let d be the difference between the number of
+left-digit and right-digit outputs in the right half. A network is *grouped* if d is 8 or
+more. Two candidate reasons: every neuron sees both digits, or the network gets stuck near
+its random starting layout.
+
+- **G1, it is not the mixed input.** When each neuron sees one digit but starts anywhere, at
+  most 4 of 12 networks are grouped. 8 or more would mean mixed input was the reason.
+- **G2, it is the starting layout.** When each neuron sees one digit and everything starts
+  sorted, at least 10 of 12 are grouped at the end.
+- **G3, one digit per half would be better.** The sorted start ends with a lower total cost
+  (training loss plus wiring) than the random start, both with one digit per neuron
+  (one-sided paired Wilcoxon p < 0.05). The calibration table already hints at this.
+- Sorted outputs with mixed input is reported without a prediction.
+
+**Is it only this task?**
+
+- **H1, letters.** At least 10 of 12 split.
+- **H2, tasks of unequal difficulty.** At least 10 of 12 split.
+- **H3, it is still the neck.** At most 2 of 12 strips split in each of the four strip arms
+  (two digits, four digits, letters, unequal).
